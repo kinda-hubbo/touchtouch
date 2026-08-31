@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>정답 맞추기 퀴즈</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #121212;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Apple SD Gothic Neo', -apple-system, sans-serif;
+    }
+
+    .quiz-container {
+      position: relative;
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* 이미지 스타일 */
+    .quiz-img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      display: block;
+    }
+
+    /* 정답 입력 라인 (시작 전에는 숨김) */
+    .input-box {
+      display: none !important;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      background-color: #2a2a2a;
+      padding: 12px;
+      border-radius: 0 0 12px 12px;
+    }
+
+    /* 퀴즈가 시작되었을 때 노출 */
+    .quiz-container.active .quiz-img {
+      border-radius: 12px 12px 0 0;
+    }
+
+    .quiz-container.active .input-box {
+      display: flex !important;
+    }
+
+    /* 입력창 및 버튼 */
+    input[type="text"] {
+      padding: 12px 16px;
+      font-size: 15pt;
+      border: 1px solid #444;
+      border-radius: 8px;
+      outline: none;
+      flex: 1;
+      background-color: #1a1a1a;
+      color: #fff;
+      text-align: center;
+    }
+
+    input[type="text"]:focus {
+      border-color: #007bff;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 15pt;
+      font-weight: bold;
+      background-color: #000;
+      color: white;
+      border: 1px solid #444;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background-color: #333;
+    }
+
+    .error-msg {
+      color: #ff4d4d;
+      margin-top: 10px;
+      font-size: 14px;
+      height: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="quizContainer" class="quiz-container">
+    <img id="quizImage" class="quiz-img" src="" alt="퀴즈 이미지">
+
+    <div id="inputBox" class="input-box">
+      <input type="text" id="answerInput" placeholder="정답을 입력하세요">
+      <button id="submitBtn">확인</button>
+    </div>
+    
+    <div id="errorMsg" class="error-msg"></div>
+  </div>
+
+  <script>
+    // 1. 초기 표지 이미지 주소
+    const coverImageUrl = "https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdna%2FdrXppS%2FdJMcab6yjrn%2FAAAAAAAAAAAAAAAAAAAAAPIm2HC-PqTdfIrGG7CE3o3e6r7zrZqzwWvq3Tr7qlHu%2Fimg.jpg%3Fcredential%3DyqXZFxpELC7KVnFOS48ylbz2pIh7yKj8%26expires%3D1788188399%26allow_ip%3D%26allow_referer%3D%26signature%3D7Xp8djcySU3OE4BV57uGhN5tvns%253D";
+
+    // 2. 최종 이동 주소 (29CM 선물 페이지)
+    const successPageUrl = "https://www.29cm.co.kr/order/gift/gt_ro9z9Vpwf2RRlegiW?pid=29cm&af_adset=29cm_gift&is_retargeting=true&af_ad=29cm_gift&c=29cm_gift&af_click_lookback=7d&af_dp=app29cm%3A%2F%2Fweb%2Fhttps%253A%252F%252Fwww.29cm.co.kr%252Forder%252Fgift%252Fgt_ro9z9Vpwf2RRlegiW%3F29cm_nav_search%3Don%2629cm_nav_cart%3Don&deep_link_value=app29cm%3A%2F%2Fweb%2Fhttps%253A%252F%252Fwww.29cm.co.kr%252Forder%252Fgift%252Fgt_ro9z9Vpwf2RRlegiW%3F29cm_nav_search%3Don%2629cm_nav_cart%3Don";
+
+    // 3. 단계별 퀴즈 데이터 설정
+    const quizData = [
+      {
+        image: "https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdna%2FOCJMV%2FdJMcagUkJIY%2FAAAAAAAAAAAAAAAAAAAAALgbirXaxzUpjCehQQvU42Nc87AhtIJ9TZ2ex1CB4_kG%2Fimg.jpg%3Fcredential%3DyqXZFxpELC7KVnFOS48ylbz2pIh7yKj8%26expires%3D1788188399%26allow_ip%3D%26allow_referer%3D%26signature%3DMcIbqqhCG4MrDgzgkuPkSbEMeTw%253D",
+        answer: "전지현"
+      },
+      {
+        image: "https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdna%2Fcxs0S7%2FdJMcagND3Ed%2FAAAAAAAAAAAAAAAAAAAAAKLlIrPWG1dLRziFTjoULQDifkInlq6fn20n8H3GZaxt%2Fimg.jpg%3Fcredential%3DyqXZFxpELC7KVnFOS48ylbz2pIh7yKj8%26expires%3D1788188399%26allow_ip%3D%26allow_referer%3D%26signature%3DwrsJulyxzBfzUWMtJegiQb9%252FIIo%253D",
+        answer: "보다"
+      },
+      {
+        image: "https://img1.daumcdn.net/thumb/R1280x0/?scode=mtistory2&fname=https%3A%2F%2Fblog.kakaocdn.net%2Fdna%2FqkR7B%2FdJMcagND3Eb%2FAAAAAAAAAAAAAAAAAAAAAPBMMh5szHhFz5eUupWdEwOw_9_CY1afJ6DHsfJi1AyC%2Fimg.jpg%3Fcredential%3DyqXZFxpELC7KVnFOS48ylbz2pIh7yKj8%26expires%3D1788188399%26allow_ip%3D%26allow_referer%3D%26signature%3DRvVdgDuPFN4tZGucZsssPRqyccc%253D",
+        answer: "좋아해"
+      }
+    ];
+
+    let currentStep = -1;
+
+    const containerElement = document.getElementById("quizContainer");
+    const imgElement = document.getElementById("quizImage");
+    const inputElement = document.getElementById("answerInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorElement = document.getElementById("errorMsg");
+    const inputBox = document.getElementById("inputBox");
+
+    // 표지 띄우기
+    imgElement.src = coverImageUrl;
+
+    // 화면 클릭 시 퀴즈 시작
+    containerElement.addEventListener("click", function startHandler() {
+      if (currentStep === -1) {
+        currentStep = 0;
+        containerElement.classList.add("active");
+        containerElement.style.cursor = "default";
+        
+        containerElement.removeEventListener("click", startHandler);
+        loadQuiz();
+      }
+    });
+
+    // 입력창 클릭 시 화면 전파 방지
+    inputBox.addEventListener("click", function(e) {
+      e.stopPropagation();
+    });
+
+    // 엔터키 및 클릭 이벤트
+    inputElement.addEventListener("keyup", function(e) {
+      if (e.key === "Enter" || e.keyCode === 13) checkAnswer();
+    });
+    submitBtn.addEventListener("click", checkAnswer);
+
+    function loadQuiz() {
+      if (currentStep < quizData.length) {
+        imgElement.src = quizData[currentStep].image;
+        inputElement.value = "";
+        errorElement.innerText = "";
+        setTimeout(() => inputElement.focus(), 100);
+      }
+    }
+
+    function checkAnswer() {
+      const userAnswer = inputElement.value.trim().toLowerCase();
+      const correctAnswer = quizData[currentStep].answer.toLowerCase();
+
+      if (userAnswer === correctAnswer) {
+        currentStep++;
+        if (currentStep >= quizData.length) {
+          window.location.href = successPageUrl; // 3차 정답 후 29CM로 이동
+          return;
+        }
+        loadQuiz();
+      } else {
+        errorElement.innerText = "❌ 땡! 정답이 아닙니다. 다시 시도해보세요.";
+      }
+    }
+  </script>
+
+</body>
+</html>
