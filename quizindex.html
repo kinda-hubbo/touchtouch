@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>정답 맞추기 퀴즈</title>
   <style>
     * {
@@ -38,16 +38,17 @@
       display: block;
     }
 
-    /* 정답 입력 라인 (시작 전에는 숨김) */
+    /* 정답 입력 라인 (모바일 대응 레이아웃) */
     .input-box {
       display: none !important;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px; /* 모바일 폭에 맞게 간격 조절 */
       width: 100%;
       background-color: #2a2a2a;
-      padding: 12px;
+      padding: 10px;
       border-radius: 0 0 12px 12px;
+      overflow: hidden; /* 영역 밖으로 튀어나가는 현상 차단 */
     }
 
     /* 퀴즈가 시작되었을 때 노출 */
@@ -59,26 +60,29 @@
       display: flex !important;
     }
 
-    /* 입력창 및 버튼 */
+    /* 입력창 모바일 고정 스타일 */
     input[type="text"] {
-      padding: 12px 16px;
-      font-size: 15pt;
+      padding: 10px 12px;
+      font-size: 1rem; /* 모바일 가독성 최적화 */
       border: 1px solid #444;
       border-radius: 8px;
       outline: none;
-      flex: 1;
+      flex: 1 1 auto; /* 남은 가로 폭에 자동으로 맞춤 */
+      min-width: 0; /* flex 자식 요소 삐져나감 방지 필수 속성 */
       background-color: #1a1a1a;
       color: #fff;
       text-align: center;
+      -webkit-appearance: none; /* iOS 기본 스타일 제거 */
     }
 
     input[type="text"]:focus {
       border-color: #007bff;
     }
 
+    /* 확인 버튼 모바일 고정 스타일 */
     button {
-      padding: 12px 24px;
-      font-size: 15pt;
+      padding: 10px 16px;
+      font-size: 1rem;
       font-weight: bold;
       background-color: #000;
       color: white;
@@ -86,6 +90,8 @@
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0; /* 버튼 형태 및 비율 고정 */
+      -webkit-appearance: none;
     }
 
     button:hover {
@@ -187,7 +193,7 @@
       if (userAnswer === correctAnswer) {
         currentStep++;
         if (currentStep >= quizData.length) {
-          window.location.href = successPageUrl; // 3차 정답 후 29CM로 이동
+          window.location.href = successPageUrl;
           return;
         }
         loadQuiz();
